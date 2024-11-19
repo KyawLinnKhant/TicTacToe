@@ -585,10 +585,12 @@ class Game:
         self.winner = None
         self.blink = True
         self.blink_timer = 0
-        self.show_lines()
+        self.player1_score = 0  # Initialize Player 1 score
+        self.ai_score = 0       # Initialize AI score
         screen.fill(BG_COLOR)  # Clear the screen to the background color
         self.show_lines()  # Redraw the board lines
         pygame.display.update()  # Update the display to show the reset board
+
 
     def show_lines(self):
         # Draw the board lines
@@ -599,48 +601,48 @@ class Game:
         pygame.draw.line(screen, RED_COLOR, (0, HEIGHT - SQSIZE), (WIDTH, HEIGHT - SQSIZE), LINE_WIDTH)
 
     def display_winner(self):
-        # Adjust these durations for faster blinking
-        blink_duration = 3000  # Total blink time in milliseconds (reduced from 3000)
-        blink_interval = 500  # Interval between blinks in milliseconds (reduced for faster blinking)
-        num_blinks = blink_duration // (blink_interval * 2)
+            # Blink the winning message
+            blink_duration = 3000  # Total blink time in milliseconds
+            blink_interval = 500  # Interval between blinks in milliseconds
+            num_blinks = blink_duration // (blink_interval * 2)
 
-        font = pygame.font.Font(font_path, font_big)
+            font = pygame.font.Font(font_path, font_big)
 
-        if self.winner == 1:
-            text = f"{self.player1_name} wins!!!"
-        elif self.winner == 2:
-            text = f"{self.player2_name if self.gamemode == 'pvp' else 'AI'} wins!!!"
-        else:
-            text = "It's a tie !!!"
+            if self.winner == 1:
+                text = f"{self.player1_name} wins!!!"
+                self.player1_score += 1  # Increment Player 1's score
+            elif self.winner == 2:
+                text = f"{self.player2_name if self.gamemode == 'pvp' else 'AI'} wins!!!"
+                self.ai_score += 1  # Increment AI's score
+            else:
+                text = "It's a tie !!!"
 
-        text_surface = font.render(text, True, PINK_COLOR)
-        text_rect = text_surface.get_rect(center=(WIDTH // 2, HEIGHT // 2))
+            text_surface = font.render(text, True, PINK_COLOR)
+            text_rect = text_surface.get_rect(center=(WIDTH // 2, HEIGHT // 2))
 
-        # Blink the message
-        for _ in range(num_blinks):
-            # Display the message
-            overlay = pygame.Surface((WIDTH, HEIGHT))
-            overlay.set_alpha(180)
-            overlay.fill((0, 0, 0))
-            screen.blit(overlay, (0, 0))
+            # Blink the message
+            for _ in range(num_blinks):
+                screen.fill(BG_COLOR)
+                screen.blit(text_surface, text_rect)
+                pygame.display.flip()
+                pygame.time.delay(blink_interval)
+                screen.fill(BG_COLOR)
+                pygame.display.flip()
+                pygame.time.delay(blink_interval)
+
+            # Show the final message
+            screen.fill(BG_COLOR)
             screen.blit(text_surface, text_rect)
+
+            # Display the scores
+            score_font = pygame.font.Font(font_path, font_size)
+            score_text = f"{self.player1_name}: {self.player1_score}  |  AI: {self.ai_score}"
+            score_surface = score_font.render(score_text, True, PINK_COLOR)
+            score_rect = score_surface.get_rect(center=(WIDTH // 2, HEIGHT // 2 + 50))
+            screen.blit(score_surface, score_rect)
+
             pygame.display.flip()
-            pygame.time.delay(blink_interval)
-
-            # Clear the message
-            screen.blit(overlay, (0, 0))
-            pygame.display.flip()
-            pygame.time.delay(blink_interval)
-
-        # Show the final message after blinking (shorter wait)
-        overlay = pygame.Surface((WIDTH, HEIGHT))
-        overlay.set_alpha(180)
-        overlay.fill((0, 0, 0))
-        screen.blit(overlay, (0, 0))
-        screen.blit(text_surface, text_rect)
-        pygame.display.flip()
-        pygame.time.delay(1000)  # Shorter wait after blinking
-
+            pygame.time.delay(2000)
 
     def draw_new_game_button(self):
         # Draws a "New Game" button and returns True if clicked
@@ -689,14 +691,14 @@ class Game:
         return False
 
     def reset(self):
-        """Resets the game board and state for a new game."""
-        self.board = Board()  # Reset to a new board instance
-        self.player = 1  # Start with player 1
-        self.running = True  # Set game to active
-        self.winner = None  # Clear the winner
-        screen.fill(BG_COLOR)  # Clear the screen to background color
-        self.show_lines()  # Redraw the empty board lines
-        pygame.display.update()  # Update the display to show the reset board
+        """Resets the game board but retains scores."""
+        self.board = Board()  # Reset the board
+        self.player = 1       # Start with player 1
+        self.running = True   # Activate the game
+        self.winner = None    # Clear the winner
+        screen.fill(BG_COLOR)
+        self.show_lines()
+        pygame.display.update()
 
 def main():
     """Main function that runs the game loop and handles game flow."""
