@@ -36,23 +36,38 @@ screen = pygame.display.set_mode( (WIDTH, HEIGHT) )
 pygame.display.set_caption('TIC TAC TOE AI')
 screen.fill( BG_COLOR )
 
+# --- FONTS ---
+FONT_PATH = "/Users/kyawlinnkhant/Downloads/mini project/jujutsu-kaisen/Jujutsu Kaisen.ttf"  # Path to your custom font file
+
+# Define commonly used font sizes
+FONT_TITLE = pygame.font.Font(FONT_PATH, 80)  # Large font for titles
+FONT_TEXT = pygame.font.Font(FONT_PATH, 40)  # Standard font for text
+FONT_SMALL = pygame.font.Font(FONT_PATH, 30)  # Smaller font for error messages or instructions
+
 def welcome_screen():
     player_name = ""
+    error_message = ""  # Store error message if the user tries to proceed without a name
 
     while True:
         screen.fill(BG_COLOR)
 
         # Title with JJK font styling
-        font = pygame.font.Font(None, 80)
-        text = font.render("KLK's TIC TAC TOE", True, (255, 255, 255))
-        screen.blit(text, (WIDTH // 2 - text.get_width() // 2, HEIGHT // 4))
+        text = FONT_TITLE.render("KLK's TIC TAC TOE", True, (CROSS_COLOR))
+        screen.blit(text, (WIDTH // 2 - text.get_width() // 2, HEIGHT // 4))  # Adjusted to be centered
 
-        # Input box (lowered position)
-        input_box = pygame.Rect(WIDTH // 4, HEIGHT // 2 + 50, WIDTH // 2, 60)
+        # Input box (centered)
+        input_box = pygame.Rect(WIDTH // 4, HEIGHT // 2, WIDTH // 2, 60)
         pygame.draw.rect(screen, (0, 0, 0), input_box)  # Black box for JJK theme
-        font = pygame.font.Font(None, 40)
-        input_text = font.render(player_name or "Enter your name...", True, (255, 255, 255))
-        screen.blit(input_text, (input_box.x + 10, input_box.y + 15))
+
+        # Input text
+        input_text = FONT_TEXT.render(player_name or "Enter your name...", True, (255, 255, 255))
+        screen.blit(input_text, (input_box.x + 10, input_box.y + (input_box.height - input_text.get_height()) // 2))
+
+        # Error message (aligned below the input box)
+        if error_message:
+            error_font = FONT_SMALL
+            error_text = error_font.render(error_message, True, (255, 0, 0))  # Red error message
+            screen.blit(error_text, (WIDTH // 2 - error_text.get_width() // 2, input_box.y + input_box.height + 20))
 
         pygame.display.flip()
 
@@ -64,14 +79,14 @@ def welcome_screen():
 
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_RETURN:
-                    return player_name.strip() or "Player 1"  # Proceed with Enter
+                    if player_name.strip():  # Check if the name is not empty
+                        return player_name.strip()
+                    else:
+                        error_message = "Please enter your name to proceed!"
                 elif event.key == pygame.K_BACKSPACE:
                     player_name = player_name[:-1]
                 else:
                     player_name += event.unicode
-
-            if event.type == pygame.MOUSEBUTTONDOWN and input_box.collidepoint(event.pos):
-                return player_name.strip() or "Player 1"  # Proceed with mouse click
 
 
 def choose_markers():
@@ -79,23 +94,26 @@ def choose_markers():
         screen.fill(BG_COLOR)
 
         # Title
-        font = pygame.font.Font(None, 80)
-        text = font.render("Choose Markers", True, (255, 255, 255))
-        screen.blit(text, (WIDTH // 2 - text.get_width() // 2, HEIGHT // 4))
+        text = FONT_TITLE.render("Choose Markers", True, (LINE_COLOR))
+        screen.blit(text, (WIDTH // 2 - text.get_width() // 2, HEIGHT // 4))  # Centered horizontally
 
         # Buttons
-        x_button = pygame.Rect(WIDTH // 4 - 75, HEIGHT // 2, 150, 80)
-        o_button = pygame.Rect(WIDTH * 3 // 4 - 75, HEIGHT // 2, 150, 80)
+        button_width = 180
+        button_height = 90
+        button_spacing = 70
+
+        x_button = pygame.Rect((WIDTH // 2 - button_spacing // 2) - button_width, HEIGHT // 2, button_width, button_height)
+        o_button = pygame.Rect((WIDTH // 2 + button_spacing // 2), HEIGHT // 2, button_width, button_height)
 
         pygame.draw.rect(screen, CROSS_COLOR, x_button)
         pygame.draw.rect(screen, CIRC_COLOR, o_button)
 
-        # X and O text
-        x_text = font.render("X", True, (255, 255, 255))
-        o_text = font.render("O", True, (0, 0, 0))
+        # X and O text (centered within buttons)
+        x_text = FONT_TITLE.render("X", True, (255, 255, 255))
+        o_text = FONT_TITLE.render("O", True, (0, 0, 0))
 
-        screen.blit(x_text, (x_button.x + x_button.width // 2 - x_text.get_width() // 2, x_button.y + 20))
-        screen.blit(o_text, (o_button.x + o_button.width // 2 - o_text.get_width() // 2, o_button.y + 20))
+        screen.blit(x_text, (x_button.x + (button_width - x_text.get_width()) // 2, x_button.y + (button_height - x_text.get_height()) // 2))
+        screen.blit(o_text, (o_button.x + (button_width - o_text.get_width()) // 2, o_button.y + (button_height - o_text.get_height()) // 2))
 
         pygame.display.flip()
 
@@ -117,9 +135,12 @@ def choose_markers():
                 if event.key == pygame.K_o:  # Player pressed O key
                     return 2  # O chosen
 
-def select_difficulty_updated():
+def select_difficulty():
     slider_value = 0
     dragging = False
+
+    # Define spacing
+    SPACING = 40  # Vertical space between elements
 
     # Define snap points and corresponding keys
     snap_points = [0, 25, 50, 75, 100]
@@ -135,45 +156,57 @@ def select_difficulty_updated():
         screen.fill(BG_COLOR)
 
         # Title
-        font = pygame.font.Font(None, 60)
-        text = font.render("Select Difficulty", True, (255, 255, 255))
-        screen.blit(text, (WIDTH // 2 - text.get_width() // 2, HEIGHT // 4))
+        title_y = HEIGHT // 6
+        text = FONT_TITLE.render("Select Difficulty", True, (LINE_COLOR))
+        screen.blit(text, (WIDTH // 2 - text.get_width() // 2, title_y))
 
         # Slider
-        slider_rect = pygame.Rect(WIDTH // 4, HEIGHT // 2, WIDTH // 2, 10)
+        slider_y = title_y + FONT_TITLE.get_height() + SPACING * 2  # Space between title and slider
+        slider_rect = pygame.Rect(WIDTH // 6, slider_y, WIDTH * 2 // 3, 10)  # Slider line
         pygame.draw.rect(screen, LINE_COLOR, slider_rect)
 
         # Knob
         knob_x = slider_rect.x + int((slider_value / 100) * slider_rect.width) - 10
         knob_rect = pygame.Rect(knob_x, slider_rect.y - 10, 20, 30)
-        pygame.draw.rect(screen, (87, 86, 102), knob_rect)  # Darker knob
+        pygame.draw.rect(screen, (CIRC_COLOR), knob_rect)  
 
-        # Sims-like Markers with Snap Points
-        marker_font = pygame.font.Font(None, 30)
-        for percent in snap_points:  # Add markers at 0%, 25%, 50%, 75%, and 100%
+        # Sims-like Markers
+        marker_font = FONT_SMALL
+        for percent in snap_points:
             marker_x = slider_rect.x + int((percent / 100) * slider_rect.width)
 
-            # Draw Sims-like crystal markers
+            # Draw markers
             pygame.draw.polygon(
                 screen,
-                (0, 255, 0),  # Green for the Sims crystals
+                CROSS_COLOR,
                 [
                     (marker_x, slider_rect.y - 25),  # Top point
-                    (marker_x - 10, slider_rect.y - 10),  # Bottom-left
+                    (marker_x - 10, slider_rect.y - 25),  # Bottom-left
                     (marker_x, slider_rect.y),  # Middle-bottom
-                    (marker_x + 10, slider_rect.y - 10),  # Bottom-right
+                    (marker_x + 10, slider_rect.y - 25),  # Bottom-right
                 ]
             )
 
             # Draw percentage labels below markers
             percent_text = marker_font.render(f"{percent}%", True, (255, 255, 255))
-            screen.blit(percent_text, (marker_x - percent_text.get_width() // 2, slider_rect.y + 30))
+            screen.blit(percent_text, (marker_x - percent_text.get_width() // 2, slider_rect.y + SPACING // 2))
 
-        # Confirm Button
-        confirm_button = pygame.Rect(WIDTH // 2 - 75, HEIGHT * 3 // 4, 150, 50)
+        # AI Percentage Text (below slider)
+        ai_text_y = slider_y + SPACING * 2.5
+        ai_text = FONT_TEXT.render(f"AI - {slider_value}%", True, (CROSS_COLOR))
+        screen.blit(ai_text, (WIDTH // 2 - ai_text.get_width() // 2, ai_text_y))
+
+        # Confirm Button (below AI text)
+        button_y = ai_text_y + SPACING * 2.5  # Space below AI percentage
+        confirm_text = FONT_TEXT.render("Confirm", True, (255, 255, 255))
+        confirm_button = pygame.Rect(
+            WIDTH // 2 - confirm_text.get_width() // 2 - 10,
+            button_y,
+            confirm_text.get_width() + 20,  # Adjust width to fit text
+            confirm_text.get_height() + 10  # Adjust height to fit text
+        )
         pygame.draw.rect(screen, (187, 61, 56), confirm_button)
-        confirm_text = font.render("Confirm", True, (255, 255, 255))
-        screen.blit(confirm_text, (confirm_button.x + confirm_button.width // 2 - confirm_text.get_width() // 2, confirm_button.y + 10))
+        screen.blit(confirm_text, (confirm_button.x + 10, confirm_button.y + 5))
 
         pygame.display.flip()
 
@@ -217,46 +250,53 @@ def select_difficulty_updated():
                 knob_x = max(slider_rect.left, min(mouse_x, slider_rect.right))  # Clamp position
                 slider_value = (knob_x - slider_rect.x) / slider_rect.width * 100  # Smooth movement
 
-
-def post_game_screen_updated(winner, scores, player_name, player_marker):
+def post_game_screen(winner, scores, player_name, player_marker):
     while True:
         screen.fill(BG_COLOR)
 
         # Title
-        font = pygame.font.Font(None, 60)
+        font = FONT_TITLE
         if winner == player_marker:
-            text = font.render(f"{player_name} Wins!", True, (255, 255, 255))
+            text = font.render(f"{player_name} Wins!", True, (CROSS_COLOR))
         elif winner == (2 if player_marker == 1 else 1):  # AI wins
-            text = font.render("AI Wins!", True, (255, 255, 255))
+            text = font.render("AI Wins!", True, (CIRC_COLOR))
+        elif winner == 0:
+            text = font.render("It's a Tie!", True, (255, 255, 255))
         else:
-            text = font.render("It's a Draw!", True, (255, 255, 255))
-        screen.blit(text, (WIDTH // 2 - text.get_width() // 2, HEIGHT // 6))
+            text = font.render("Game In Progress!", True, (255, 255, 255))
+        screen.blit(text, (WIDTH // 2 - text.get_width() // 2, HEIGHT // 7))
 
         # Scores
-        score_font = pygame.font.Font(None, 40)
-        score_text = score_font.render(f"{player_name}: {scores['Player']} | Draw: {scores['Draw']} | AI: {scores['AI']}", True, (255, 255, 255))
+        score_font = FONT_TEXT
+        score_text = score_font.render(f"{player_name}: {scores['Player']}    Draw: {scores['Draw']}    AI: {scores['AI']}", True, (CROSS_COLOR))
         screen.blit(score_text, (WIDTH // 2 - score_text.get_width() // 2, HEIGHT // 3))
 
-        # Buttons with spacing
+        # Buttons with wider spacing
         button_width = 150
         button_height = 80
-        button_spacing = 50  # Add gap between buttons
+        button_spacing = 100  # Increased spacing between buttons
 
-        menu_button = pygame.Rect(WIDTH // 2 - 250, HEIGHT // 2, button_width, button_height)  # Shifted left
-        restart_button = pygame.Rect(WIDTH // 2 - button_width // 2, HEIGHT // 2, button_width, button_height)  # Centered
-        exit_button = pygame.Rect(WIDTH // 2 + 100, HEIGHT // 2, button_width, button_height)  # Shifted right
+        menu_button = pygame.Rect(WIDTH // 2 - (button_width + button_spacing), HEIGHT // 2, button_width, button_height)
+        restart_button = pygame.Rect(WIDTH // 2 - button_width // 2, HEIGHT // 2, button_width, button_height)
+        exit_button = pygame.Rect(WIDTH // 2 + button_spacing, HEIGHT // 2, button_width, button_height)
 
+        # Draw buttons
         pygame.draw.rect(screen, (87, 86, 102), menu_button)  # Gray for Menu
         pygame.draw.rect(screen, (187, 61, 56), restart_button)  # Deep red for Restart
         pygame.draw.rect(screen, (50, 50, 50), exit_button)  # Black for Exit
 
-        menu_text = font.render("Menu", True, (255, 255, 255))
-        restart_text = font.render("Restart", True, (255, 255, 255))
-        exit_text = font.render("Exit", True, (255, 255, 255))
+        # Button text
+        menu_text = FONT_TEXT.render("Menu", True, (255, 255, 255))
+        restart_text = FONT_TEXT.render("Rematch", True, (255, 255, 255))
+        exit_text = FONT_TEXT.render("Exit", True, (255, 255, 255))
 
-        screen.blit(menu_text, (menu_button.x + menu_button.width // 2 - menu_text.get_width() // 2, menu_button.y + 20))
-        screen.blit(restart_text, (restart_button.x + restart_button.width // 2 - restart_text.get_width() // 2, restart_button.y + 20))
-        screen.blit(exit_text, (exit_button.x + exit_button.width // 2 - exit_text.get_width() // 2, exit_button.y + 20))
+        # Align text within buttons
+        screen.blit(menu_text, (menu_button.x + (menu_button.width - menu_text.get_width()) // 2,
+                                menu_button.y + (menu_button.height - menu_text.get_height()) // 2))
+        screen.blit(restart_text, (restart_button.x + (restart_button.width - restart_text.get_width()) // 2,
+                                   restart_button.y + (restart_button.height - restart_text.get_height()) // 2))
+        screen.blit(exit_text, (exit_button.x + (exit_button.width - exit_text.get_width()) // 2,
+                                exit_button.y + (exit_button.height - exit_text.get_height()) // 2))
 
         pygame.display.flip()
 
@@ -273,6 +313,7 @@ def post_game_screen_updated(winner, scores, player_name, player_marker):
                 if exit_button.collidepoint(event.pos):
                     pygame.quit()
                     sys.exit()
+    
 
 # --- CLASSES ---
 
@@ -354,76 +395,161 @@ class Board:
     def isempty(self):
         return self.marked_sqrs == 0
 
-
 class AI:
-
     def __init__(self, level=100, player=2):
         """
         Initializes the AI player.
         Args:
-            level (int): Probability (0-100) of using the minimax algorithm.
+            level (int): The difficulty level (0-100) of the AI.
             player (int): The symbol assigned to the AI (1 for X, 2 for O).
         """
-        self.level = level  # Difficulty level as a percentage
-        self.player = player  # AI's assigned symbol (X or O)
+        self.level = level  # Difficulty level (0-100)
+        self.player = player  # AI's marker (1 for X, 2 for O)
+        self.opponent = 1 if player == 2 else 2  # Opponent's marker
 
-    # --- RANDOM MOVE ---
-    def rnd(self, board):
+    def evaluate_board(self, board):
         """
-        Chooses a random move from available empty squares.
+        Evaluates the board to assign a score with priority for blocking and winning.
         Args:
             board (Board): The current game board.
         Returns:
-            tuple: A random (row, col) move.
+            int: A heuristic score for the board.
         """
-        empty_sqrs = board.get_empty_sqrs()
-        idx = random.randrange(0, len(empty_sqrs))
-        return empty_sqrs[idx]  # (row, col)
+        WIN_SCORE = 100
+        BLOCK_SCORE = 50 if self.level >= 75 else 20  # Reduced blocking score for lower levels
+        TWO_IN_ROW_SCORE = 10
+        CORNER_BONUS = 3
+        CENTER_BONUS = 5
+        score = 0
 
-    # --- MINIMAX ALGORITHM ---
-    def minimax(self, board, maximizing):
+        # Evaluate rows
+        for row in range(ROWS):
+            row_sum = sum(board.squares[row])
+            if row_sum == self.player * 3:
+                return WIN_SCORE
+            elif row_sum == self.opponent * 3:
+                return -WIN_SCORE
+            elif row_sum == self.player * 2 and 0 in board.squares[row]:
+                score += TWO_IN_ROW_SCORE
+            elif row_sum == self.opponent * 2 and 0 in board.squares[row]:
+                score -= BLOCK_SCORE
+
+        # Evaluate columns
+        for col in range(COLS):
+            col_sum = sum(board.squares[:, col])
+            if col_sum == self.player * 3:
+                return WIN_SCORE
+            elif col_sum == self.opponent * 3:
+                return -WIN_SCORE
+            elif col_sum == self.player * 2 and 0 in board.squares[:, col]:
+                score += TWO_IN_ROW_SCORE
+            elif col_sum == self.opponent * 2 and 0 in board.squares[:, col]:
+                score -= BLOCK_SCORE
+
+        # Evaluate diagonals
+        main_diag_sum = sum(board.squares[i][i] for i in range(ROWS))
+        anti_diag_sum = sum(board.squares[i][ROWS - 1 - i] for i in range(ROWS))
+        if main_diag_sum == self.player * 3 or anti_diag_sum == self.player * 3:
+            return WIN_SCORE
+        if main_diag_sum == self.opponent * 3 or anti_diag_sum == self.opponent * 3:
+            return -WIN_SCORE
+        if main_diag_sum == self.player * 2 and 0 in [board.squares[i][i] for i in range(ROWS)]:
+            score += TWO_IN_ROW_SCORE
+        if main_diag_sum == self.opponent * 2 and 0 in [board.squares[i][i] for i in range(ROWS)]:
+            score -= BLOCK_SCORE
+
+        # Bonus for corners and center
+        corners = [(0, 0), (0, 2), (2, 0), (2, 2)]
+        center = (1, 1)
+        for (row, col) in corners:
+            if board.squares[row][col] == self.player:
+                score += CORNER_BONUS
+            elif board.squares[row][col] == self.opponent:
+                score -= CORNER_BONUS
+        if board.squares[center[0]][center[1]] == self.player:
+            score += CENTER_BONUS
+        elif board.squares[center[0]][center[1]] == self.opponent:
+            score -= CENTER_BONUS
+
+        return score
+
+    def minimax(self, board, depth, maximizing, alpha, beta):
         """
-        Implements the minimax algorithm for optimal AI decision-making.
+        Implements the minimax algorithm with alpha-beta pruning.
         Args:
             board (Board): The current game board.
-            maximizing (bool): Whether the current turn is maximizing (AI's turn).
+            depth (int): Remaining depth of recursion.
+            maximizing (bool): True if AI's turn, False if opponent's turn.
+            alpha (int): Alpha value for pruning (best for maximizing).
+            beta (int): Beta value for pruning (best for minimizing).
         Returns:
             tuple: (evaluation score, best move (row, col)).
         """
-        # Terminal state evaluation
         case = board.final_state()
-        if case == 1:  # Player 1 (AI) wins
-            return 1, None
-        if case == 2:  # Player 2 (Human) wins
-            return -1, None
-        if board.isfull():  # Draw
+        if case == self.player:
+            return 10 - depth, None
+        if case == self.opponent:
+            return depth - 10, None
+        if board.isfull():
             return 0, None
 
-        # Recursive minimax logic
+        best_move = None
         if maximizing:
             max_eval = -float('inf')
-            best_move = None
             for (row, col) in board.get_empty_sqrs():
                 temp_board = copy.deepcopy(board)
-                temp_board.mark_sqr(row, col, 1)  # AI move
-                eval = self.minimax(temp_board, False)[0]
+                temp_board.mark_sqr(row, col, self.player)
+                eval, _ = self.minimax(temp_board, depth - 1, False, alpha, beta)
                 if eval > max_eval:
                     max_eval = eval
                     best_move = (row, col)
+                alpha = max(alpha, eval)
+                if beta <= alpha:
+                    break
             return max_eval, best_move
         else:
             min_eval = float('inf')
-            best_move = None
             for (row, col) in board.get_empty_sqrs():
                 temp_board = copy.deepcopy(board)
-                temp_board.mark_sqr(row, col, 2)  # Human move
-                eval = self.minimax(temp_board, True)[0]
+                temp_board.mark_sqr(row, col, self.opponent)
+                eval, _ = self.minimax(temp_board, depth - 1, True, alpha, beta)
                 if eval < min_eval:
                     min_eval = eval
                     best_move = (row, col)
+                beta = min(beta, eval)
+                if beta <= alpha:
+                    break
             return min_eval, best_move
 
-    # --- EVALUATE MOVE ---
+    def rnd(self, board):
+        """
+        Chooses a move, with probabilistic blocking based on difficulty.
+        Args:
+            board (Board): The current game board.
+        Returns:
+            tuple: A prioritized (row, col) move.
+        """
+        # Add probabilistic blocking based on AI level
+        if random.randint(0, 100) < self.level:  # Adjust chance of blocking based on level
+            for (row, col) in board.get_empty_sqrs():
+                temp_board = copy.deepcopy(board)
+                temp_board.mark_sqr(row, col, self.opponent)
+                if temp_board.final_state() == self.opponent:  # If this move blocks a win
+                    return (row, col)
+
+        # Otherwise, prioritize strategic positions
+        priority_moves = [
+            (1, 1), (0, 0), (0, 2), (2, 0), (2, 2),
+            (0, 1), (1, 0), (1, 2), (2, 1)
+        ]
+        empty_sqrs = board.get_empty_sqrs()
+        for move in priority_moves:
+            if move in empty_sqrs:
+                return move
+
+        # If no strategic or blocking move is found, choose randomly
+        return random.choice(empty_sqrs)
+
     def eval(self, main_board):
         """
         Evaluates the AI's next move based on the difficulty level.
@@ -432,41 +558,18 @@ class AI:
         Returns:
             tuple: The chosen move (row, col).
         """
-        if random.randint(0, 100) < self.level:
-            # Use minimax with a probability proportional to the difficulty level
-            if main_board.isempty():
-                move = (1, 1)  # Prioritize center for the first move
-                print("AI chooses center for its first move.")
-            else:
-                _, move = self.minimax(main_board, False)
+        remaining_moves = len(main_board.get_empty_sqrs())
+        depth = remaining_moves if remaining_moves < 9 else 9
+
+        if self.level == 0:  # Completely random for 0% AI
+            return random.choice(main_board.get_empty_sqrs())
+        
+        if random.randint(0, 100) < self.level:  # Strategic move
+            _, move = self.minimax(main_board, depth=depth, maximizing=True, alpha=-float('inf'), beta=float('inf'))
         else:
-            # Use random move otherwise
+            # Random move with basic blocking logic
             move = self.rnd(main_board)
-
-        print(f"AI has chosen to mark the square at {move} with difficulty level {self.level}")
-        return move  # (row, col)
-
-
-    # --- MAIN EVAL ---
-
-    def eval(self, main_board):
-        if self.level == 0:
-            # Random choice for easy difficulty
-            eval = 'random'
-            move = self.rnd(main_board)
-        else:
-            # Optimal choice using minimax algorithm
-            if main_board.isempty():
-                # AI's first move: prioritize center square if board is empty
-                move = (1, 1)  # Center
-                print("AI chooses center for its first move.")
-            else:
-                # Use minimax for subsequent moves
-                eval, move = self.minimax(main_board, False)
-
-        print(f'AI has chosen to mark the square in pos {move}')
-        return move  # (row, col)
-
+        return move
 
 class Game:
 
@@ -497,21 +600,26 @@ class Game:
         pygame.draw.line(screen, LINE_COLOR, (0, HEIGHT - SQSIZE), (WIDTH, HEIGHT - SQSIZE), LINE_WIDTH)
 
     def draw_fig(self, row, col):
-        if self.player == 1:
-            # Draw cross
-            start_desc = (col * SQSIZE + OFFSET, row * SQSIZE + OFFSET)
-            end_desc = (col * SQSIZE + SQSIZE - OFFSET, row * SQSIZE + SQSIZE - OFFSET)
-            pygame.draw.line(screen, CROSS_COLOR, start_desc, end_desc, CROSS_WIDTH)
-            start_asc = (col * SQSIZE + OFFSET, row * SQSIZE + SQSIZE - OFFSET)
-            end_asc = (col * SQSIZE + SQSIZE - OFFSET, row * SQSIZE + OFFSET)
-            pygame.draw.line(screen, CROSS_COLOR, start_asc, end_asc, CROSS_WIDTH)
+        """
+        Draws X or O on the board using the custom font and the appropriate color.
+        """
+        # Calculate the center of the grid square
+        center_x = col * SQSIZE + SQSIZE // 2
+        center_y = row * SQSIZE + SQSIZE // 2
 
-        elif self.player == 2:
-            # Draw circle
-            center = (col * SQSIZE + SQSIZE // 2, row * SQSIZE + SQSIZE // 2)
-            pygame.draw.circle(screen, CIRC_COLOR, center, RADIUS, CIRC_WIDTH)
+        # Adjust the font size dynamically based on square size
+        font_size = SQSIZE - 40  # Adjust to ensure padding within the square
+        font = pygame.font.Font(FONT_PATH, font_size)
 
-    # --- OTHER METHODS ---
+        if self.player == 1:  # Player X
+            text = font.render("X", True, CROSS_COLOR)  # Render X with red color
+        else:  # Player O
+            text = font.render("O", True, CIRC_COLOR)  # Render O with blue color
+
+        # Get the text's rectangle and center it within the square
+        text_rect = text.get_rect(center=(center_x, center_y))
+        screen.blit(text, text_rect)
+
 
     def make_move(self, row, col):
         self.board.mark_sqr(row, col, self.player)
@@ -534,12 +642,17 @@ class Game:
         """
         Determine the winner based on the board's final state.
         Returns:
-            1 if Player 1 (X) wins,
-            2 if Player 2 (O) wins,
+            1 if Player 1 wins,
+            2 if Player 2 (AI) wins,
             0 for a draw.
         """
         final_state = self.board.final_state()
-        return final_state  # 1 for Player 1, 2 for Player 2, 0 for no winner
+        if final_state:
+            return final_state  # Return 1 for Player 1 or 2 for Player 2
+        if self.board.isfull():
+            return 0  # Draw
+        return None  # Game is not yet over
+
     def play(self):
         while self.running:
             # Main game loop
@@ -611,7 +724,7 @@ def main():
 
     player_name = welcome_screen()
     player_marker = choose_markers()
-    difficulty = select_difficulty_updated()  # Use the updated function
+    difficulty = select_difficulty()  # Use the updated function
 
     while True:
         game = Game(player_name, player_marker, difficulty)  # Pass arguments to Game
@@ -620,16 +733,17 @@ def main():
         # Get the winner after the game ends
         winner = game.get_winner()
 
-        # Update scores
+        # Update scores after the game ends
         if winner == player_marker:
             scores["Player"] += 1
-        elif winner == 2 if player_marker == 1 else 1:
+        elif winner == (2 if player_marker == 1 else 1):
             scores["AI"] += 1
-        else:
+        elif winner == 0:
             scores["Draw"] += 1
 
+
         # Show the post-game screen with scores
-        post_game_action = post_game_screen_updated(winner, scores, player_name, player_marker)
+        post_game_action = post_game_screen(winner, scores, player_name, player_marker)
         if post_game_action == "menu":
             main()  # Restart the main menu
         elif post_game_action == "restart":
