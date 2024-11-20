@@ -29,12 +29,18 @@ pygame.init()
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
 pygame.display.set_caption('TIC TAC TOE AI')
 screen.fill(BG_COLOR)
-font_path = "/Users/kyawlinnkhant/Downloads/mini project/komika_axis/KOMIKAX_.ttf"
-font_size = 30
-font_big = 50
+
+# Load the custom font
+custom_font_path = "/Users/kyawlinnkhant/Downloads/mini project/komika_axis/KOMIKAX_.ttf"
+font = pygame.font.Font(custom_font_path, 25)  # Replace 50 with your desired font size
+
+# Use the custom font in your buttons or text rendering
+text_surface = font.render("TIC-TAC-TOE !!!", True, PINK_COLOR)
+screen.blit(text_surface, (100, 100))  # Example position
+
 
 def create_button(text, center_x, center_y, padding_x=15, padding_y=15, color=RED_COLOR, hover_color=(150, 200, 200)):
-    font = pygame.font.Font(font_path, font_size)
+    font = pygame.font.Font(custom_font_path, 25)
     text_surface = font.render(text, True, (0, 0, 0))
     text_rect = text_surface.get_rect(center=(center_x, center_y))
 
@@ -58,9 +64,9 @@ def create_button(text, center_x, center_y, padding_x=15, padding_y=15, color=RE
     return False
 
 def input_box(x, y, w, h, text=''):
-    font = pygame.font.Font(font_path, font_size)
+    font = pygame.font.Font(custom_font_path, 30)
     input_active = True  # Start active by default
-    color = RED_COLOR  
+    color = RED_COLOR
     rect = pygame.Rect(x, y, w, h)
 
     while input_active:
@@ -92,7 +98,7 @@ def input_box(x, y, w, h, text=''):
 def mode_selection():
     """Displays mode selection screen and returns the chosen game mode."""
     screen.fill(BG_COLOR)
-    font = pygame.font.Font(font_path, font_big)
+    font = pygame.font.Font(custom_font_path, 50)
     
     # Title text for "TIC-TAC-TOE!"
     title_text = font.render("TIC -TAC -TOE !!!", True, PINK_COLOR)
@@ -102,9 +108,8 @@ def mode_selection():
 
     while True:
         # Display buttons for mode selection
-        pvp_clicked = create_button("Player vs Player", WIDTH // 2, HEIGHT // 2)
-        ai_clicked = create_button("Player vs AI", WIDTH // 2, HEIGHT // 2 + 100)
-        exit_clicked = create_button("Exit", WIDTH // 2, HEIGHT // 2 + 200)
+        ai_clicked = create_button("Start Game", WIDTH // 2, HEIGHT // 2)
+        exit_clicked = create_button("Exit", WIDTH // 2, HEIGHT // 2 + 100)
 
         pygame.display.flip()
 
@@ -115,21 +120,68 @@ def mode_selection():
                 sys.exit()
 
         # Determine selected mode
-        if pvp_clicked:
-            return 'pvp'
-        elif ai_clicked:
+        if ai_clicked:
             return 'ai'
         elif exit_clicked:
             pygame.quit()
             sys.exit()
 
+def name_collection():
+    """Displays the name input screen and collects the player's name."""
+    screen.fill(BG_COLOR)
+    font = pygame.font.Font(custom_font_path, 50)
+
+    # Title text for "Enter Your Name"
+    title_text = font.render("Enter Your Name!", True, PINK_COLOR)
+    title_rect = title_text.get_rect(center=(WIDTH // 2, HEIGHT // 4))
+    screen.blit(title_text, title_rect)
+    pygame.display.flip()
+
+    # Input box for name
+    player_name = input_box(WIDTH // 2 - 150, HEIGHT // 2, 300, 60)
+
+    return player_name
+
+
+def symbol_selection(player_name):
+    """Displays the screen for selecting X or O and difficulty."""
+    screen.fill(BG_COLOR)
+    font = pygame.font.Font(custom_font_path, 50)
+    
+    # Title text for "Choose Your Side"
+    title_text = font.render("Select Difficulty", True, PINK_COLOR)
+    title_rect = title_text.get_rect(center=(WIDTH // 2, HEIGHT // 4))
+    screen.blit(title_text, title_rect)
+
+    # Difficulty slider and symbol selection
+    level = difficulty_screen()  # Collect difficulty first
+
+    player_choice = None
+    while player_choice is None:
+        # Buttons for choosing X or O
+        x_clicked = create_button("Play as X", WIDTH // 3, HEIGHT // 2, padding_x=30)
+        o_clicked = create_button("Play as O", WIDTH // 3 * 2, HEIGHT // 2, padding_x=30)
+
+        pygame.display.flip()
+
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                pygame.quit()
+                sys.exit()
+
+        if x_clicked:
+            player_choice = 'X'
+        elif o_clicked:
+            player_choice = 'O'
+
+    return level, player_choice
 
 def difficulty_screen():
     screen.fill(BG_COLOR)
-    font = pygame.font.Font(font_path, font_big)
+    font = pygame.font.Font(custom_font_path, 50)
     
     # Render and display the title
-    title_text = font.render("Select Difficulty !", True, PINK_COLOR)
+    title_text = font.render("Select Difficulty", True, PINK_COLOR)
     title_rect = title_text.get_rect(center=(WIDTH // 2, HEIGHT // 4))
     screen.blit(title_text, title_rect)
     
@@ -207,7 +259,7 @@ def difficulty_screen():
         
         # Display the selected difficulty percentage
         difficulty_text = font.render(f"Difficulty: {selected_difficulty}%", True, PINK_COLOR)
-        font = pygame.font.Font(font_path, font_size)
+        font = pygame.font.Font(custom_font_path, 25)
         difficulty_rect = difficulty_text.get_rect(center=(WIDTH // 2, slider_y + 100))
         screen.blit(difficulty_text, difficulty_rect)
 
@@ -219,58 +271,39 @@ def difficulty_screen():
 
 
 def initialize_game(game_mode):
-    """Displays name input and difficulty selection based on game mode."""
+    """Displays the option to choose X or O and sets up the player name."""
     screen.fill(BG_COLOR)
-    font = pygame.font.Font(font_path, font_big)
-    title_text = font.render("Enter Your Name !!!", True, PINK_COLOR)
-    title_rect = title_text.get_rect(center=(WIDTH // 2, HEIGHT // 4))
-
-    player1_name, player2_name, level = "", "", None  # Initialize variables
+    font = pygame.font.Font(custom_font_path, 50)
     
-    font = pygame.font.Font(font_path, font_size)
-    if game_mode == 'pvp':
-        # Input for Player 1 and Player 2 names
-        while True:
-            screen.fill(BG_COLOR)
-            screen.blit(title_text, title_rect)
-            player1_label = font.render("Player 1:", True, PINK_COLOR)
-            screen.blit(player1_label, (WIDTH // 2 - 150, HEIGHT // 2 - 50))
+    # Title text
+    title_text = font.render("Choose Your Side", True, PINK_COLOR)
+    title_rect = title_text.get_rect(center=(WIDTH // 2, HEIGHT // 4))
+    screen.blit(title_text, title_rect)
+    pygame.display.flip()
 
-            # Input Player 1 name
-            player1_name = input_box(WIDTH // 2 - 150, HEIGHT // 2, 300, 60, player1_name)
-            
-            if player1_name:
-                screen.fill(BG_COLOR)
-                screen.blit(title_text, title_rect)
-                screen.blit(player1_label, (WIDTH // 2 - 150, HEIGHT // 2 - 50))
-                player1_name_display = font.render(f"{player1_name}", True, PINK_COLOR)
-                screen.blit(player1_name_display, (WIDTH // 2 + 20, HEIGHT // 2 - 50))
+    # Default variables
+    player1_name = "Player"
+    player_choice = None
+    level = difficulty_screen()  # Choose difficulty level first
 
-                player2_label = font.render("Player 2:", True, PINK_COLOR)
-                screen.blit(player2_label, (WIDTH // 2 - 150, HEIGHT // 2 + 50))
-                pygame.display.flip()
-                
-                # Input Player 2 name
-                player2_name = input_box(WIDTH // 2 - 150, HEIGHT // 2 + 100, 300, 60)
+    while player_choice is None:
+        # Create buttons for selecting X or O
+        x_clicked = create_button("Play as X", WIDTH // 3, HEIGHT // 2, padding_x=30)
+        o_clicked = create_button("Play as O", WIDTH // 3 * 2, HEIGHT // 2, padding_x=30)
 
-                if player2_name:
-                    break
-
-    elif game_mode == 'ai':
-        # PvE Mode: Input Player name and select difficulty
-        screen.fill(BG_COLOR)
-        screen.blit(title_text, title_rect)
-        player1_label = font.render("Your Name:", True, PINK_COLOR)
-        screen.blit(player1_label, (WIDTH // 2 - 150, HEIGHT // 2 - 50))
         pygame.display.flip()
-        
-        player1_name = input_box(WIDTH // 2 - 150, HEIGHT // 2, 300, 60)
-        
-        # Proceed to difficulty selection
-        level = difficulty_screen()
 
-    return game_mode, level, player1_name, player2_name
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                pygame.quit()
+                sys.exit()
 
+        if x_clicked:
+            player_choice = 'X'
+        elif o_clicked:
+            player_choice = 'O'
+
+    return game_mode, level, player1_name, player_choice
 
 def post_game_screen():
     screen.fill(BG_COLOR)
@@ -282,7 +315,7 @@ def post_game_screen():
     screen.blit(overlay, (0, 0))
 
     # Display "Game Over" text
-    font = pygame.font.Font(font_path, font_big)
+    font = pygame.font.Font(custom_font_path, 50)
     text = "Game Over !!!"
     text_surface = font.render(text, True, PINK_COLOR)
     text_rect = text_surface.get_rect(center=(WIDTH // 2, HEIGHT // 3))
@@ -329,77 +362,66 @@ class Board:
         self.squares = np.zeros((ROWS, COLS))  # 3x3 board initialized with zeros
         self.marked_sqrs = 0  # Keeps track of marked squares
 
-    def final_state(self, game, show=False):
-        '''
-            @return 0 if there is no win yet
-            @return 1 if player 1 wins
-            @return 2 if player 2 wins
-        '''
-        def animate_line(start_pos, end_pos, color, width, duration=1000):
-            """
-            Animates a line being drawn between two points over a specified duration.
-            """
-            steps = 50  # Number of steps in the animation
-            for i in range(steps + 1):
-                # Interpolate position
-                current_x = start_pos[0] + (end_pos[0] - start_pos[0]) * (i / steps)
-                current_y = start_pos[1] + (end_pos[1] - start_pos[1]) * (i / steps)
-
-                # Redraw the game state (board and current marks)
-                game.show_lines()  # Redraw the grid
-                for row in range(ROWS):
-                    for col in range(COLS):
-                        if self.squares[row][col] == 1:
-                            game.draw_fig(row, col, player=1)  # Draw Player 1's marks
-                        elif self.squares[row][col] == 2:
-                            game.draw_fig(row, col, player=2)  # Draw Player 2's marks
-
-                # Draw the strike-through animation
-                pygame.draw.line(screen, color, start_pos, (current_x, current_y), width)
-                pygame.display.flip()  # Update display
-                pygame.time.delay(duration // steps)  # Delay for smooth animation
+    def final_state(self, show=False):
+        """
+        Determines the final state of the board.
+        Returns:
+            0: No winner yet
+            1: Player 1 wins
+            2: Player 2 wins
+        """
+        def animate_line(start_pos, end_pos, color):
+            """Draws an animated line for the winning strike."""
+            step_count = 50  # Number of steps for animation
+            for i in range(1, step_count + 1):
+                intermediate_end = (
+                    start_pos[0] + (end_pos[0] - start_pos[0]) * i // step_count,
+                    start_pos[1] + (end_pos[1] - start_pos[1]) * i // step_count
+                )
+                pygame.draw.line(screen, color, start_pos, intermediate_end, LINE_WIDTH)
+                pygame.display.update()
+                pygame.time.delay(10)  # Delay between frames for smooth animation
 
         # Vertical wins
         for col in range(COLS):
             if self.squares[0][col] == self.squares[1][col] == self.squares[2][col] != 0:
                 if show:
-                    color = STRIKE_COLOR
-                    start_pos = (col * SQSIZE + SQSIZE // 2, 20)
-                    end_pos = (col * SQSIZE + SQSIZE // 2, HEIGHT - 20)
-                    animate_line(start_pos, end_pos, color, LINE_WIDTH)
+                    color = PINK_COLOR if self.squares[0][col] == 2 else STRIKE_COLOR
+                    start = (col * SQSIZE + SQSIZE // 2, 20)
+                    end = (col * SQSIZE + SQSIZE // 2, HEIGHT - 20)
+                    animate_line(start, end, color)
                 return self.squares[0][col]
 
         # Horizontal wins
         for row in range(ROWS):
             if self.squares[row][0] == self.squares[row][1] == self.squares[row][2] != 0:
                 if show:
-                    color = STRIKE_COLOR
-                    start_pos = (20, row * SQSIZE + SQSIZE // 2)
-                    end_pos = (WIDTH - 20, row * SQSIZE + SQSIZE // 2)
-                    animate_line(start_pos, end_pos, color, LINE_WIDTH)
+                    color = PINK_COLOR if self.squares[row][0] == 2 else STRIKE_COLOR
+                    start = (20, row * SQSIZE + SQSIZE // 2)
+                    end = (WIDTH - 20, row * SQSIZE + SQSIZE // 2)
+                    animate_line(start, end, color)
                 return self.squares[row][0]
 
         # Descending diagonal win
         if self.squares[0][0] == self.squares[1][1] == self.squares[2][2] != 0:
             if show:
-                color = STRIKE_COLOR
-                start_pos = (20, 20)
-                end_pos = (WIDTH - 20, HEIGHT - 20)
-                animate_line(start_pos, end_pos, color, CROSS_WIDTH)
+                color = PINK_COLOR if self.squares[1][1] == 2 else STRIKE_COLOR
+                start = (20, 20)
+                end = (WIDTH - 20, HEIGHT - 20)
+                animate_line(start, end, color)
             return self.squares[1][1]
 
         # Ascending diagonal win
         if self.squares[2][0] == self.squares[1][1] == self.squares[0][2] != 0:
             if show:
-                color = STRIKE_COLOR
-                start_pos = (20, HEIGHT - 20)
-                end_pos = (WIDTH - 20, 20)
-                animate_line(start_pos, end_pos, color, CROSS_WIDTH)
+                color = PINK_COLOR if self.squares[1][1] == 2 else STRIKE_COLOR
+                start = (20, HEIGHT - 20)
+                end = (WIDTH - 20, 20)
+                animate_line(start, end, color)
             return self.squares[1][1]
 
         # No win yet
         return 0
-
 
     def mark_sqr(self, row, col, player):
         """Mark a square for the player (1 or 2) and increase the marked squares count."""
@@ -422,10 +444,8 @@ class Board:
     def isfull(self):
         """Check if the board is completely filled with no empty squares."""
         return self.marked_sqrs == 9
-    
 
 class AI:
-
     def __init__(self, difficulty=20, player=2):
         self.difficulty = difficulty  # Difficulty level (0-100)
         self.player = player  # AI player (default is player 2)
@@ -571,24 +591,23 @@ def reset_game(game, game_mode, level, player1_name, player2_name):
     game.running = True  # Set game to active
     game.show_lines()  # Redraw the game board lines
 
-
 class Game:
 
-    def __init__(self, player1_name="Player 1", player2_name="Player 2"):
+    def __init__(self, player1_name="Player", player_choice='X'):
         self.board = Board()
         self.ai = AI()
         self.player1_name = player1_name
-        self.player2_name = player2_name
-        self.player = 1
+        self.player_choice = player_choice
+        self.player = 1 if player_choice == 'X' else 2  # Player is X or O
+        self.ai_player = 2 if player_choice == 'X' else 1  # AI plays the opposite
         self.gamemode = 'ai'
         self.running = True
         self.winner = None
-        self.blink = True
-        self.blink_timer = 0
-        self.player1_score = 0  # Initialize Player 1 score
-        self.ai_score = 0       # Initialize AI score
+        self.scores = [0, 0]  # Scores: [Player, AI]
+        self.show_lines()
         screen.fill(BG_COLOR)  # Clear the screen to the background color
         self.show_lines()  # Redraw the board lines
+        self.display_scores()  # Display initial scores
         pygame.display.update()  # Update the display to show the reset board
 
 
@@ -600,49 +619,70 @@ class Game:
         pygame.draw.line(screen, RED_COLOR, (0, SQSIZE), (WIDTH, SQSIZE), LINE_WIDTH)
         pygame.draw.line(screen, RED_COLOR, (0, HEIGHT - SQSIZE), (WIDTH, HEIGHT - SQSIZE), LINE_WIDTH)
 
+
+    def display_scores(self):
+        """Display the scores at the top of the screen with proper alignment."""
+        font = pygame.font.Font(custom_font_path, 30)
+        
+        # Dynamically adjust Player 2's label
+        if self.gamemode == 'pvp':
+            player2_label = self.player2_name
+        else:
+            player2_label = 'AI'
+        
+        # Create text surfaces for both players
+        player1_text = f"{self.player1_name}: {self.scores[0]}"
+        player2_text = f"{player2_label}: {self.scores[1]}"
+        
+        player1_surface = font.render(player1_text, True, PINK_COLOR)
+        player2_surface = font.render(player2_text, True, PINK_COLOR)
+        
+        # Calculate positions for aligned display
+        player1_rect = player1_surface.get_rect(midleft=(20, 20))  # Align Player 1 to the left
+        player2_rect = player2_surface.get_rect(midright=(WIDTH - 20, 20))  # Align Player 2/AI to the right
+        
+        # Clear the top area of the screen
+        screen.fill(BG_COLOR, (0, 0, WIDTH, 50))
+        
+        # Blit both texts onto the screen
+        screen.blit(player1_surface, player1_rect)
+        screen.blit(player2_surface, player2_rect)
+        pygame.display.flip()
+
     def display_winner(self):
-            # Blink the winning message
-            blink_duration = 3000  # Total blink time in milliseconds
-            blink_interval = 500  # Interval between blinks in milliseconds
-            num_blinks = blink_duration // (blink_interval * 2)
+        """Displays a blinking winning message and updates the score."""
+        overlay = pygame.Surface((WIDTH, HEIGHT))
+        overlay.set_alpha(180)  # Dim the screen
+        overlay.fill((0, 0, 0))
+        screen.blit(overlay, (0, 0))
 
-            font = pygame.font.Font(font_path, font_big)
+        font = pygame.font.Font(custom_font_path, 50)
+        if self.winner == 1:
+            text = f"{self.player1_name} wins!!!"
+            self.scores[0] += 1  # Increment Player 1's score
+        elif self.winner == 2:
+            # Dynamically use Player 2's name if in PvP mode
+            text = f"{self.player2_name if self.gamemode == 'pvp' else 'AI'} wins!!!"
+            self.scores[1] += 1  # Increment Player 2's (or AI's) score
+        else:
+            text = "It's a tie!!!"
 
-            if self.winner == 1:
-                text = f"{self.player1_name} wins!!!"
-                self.player1_score += 1  # Increment Player 1's score
-            elif self.winner == 2:
-                text = f"{self.player2_name if self.gamemode == 'pvp' else 'AI'} wins!!!"
-                self.ai_score += 1  # Increment AI's score
-            else:
-                text = "It's a tie !!!"
+        text_surface = font.render(text, True, PINK_COLOR)
+        text_rect = text_surface.get_rect(center=(WIDTH // 2, HEIGHT // 2))
 
-            text_surface = font.render(text, True, PINK_COLOR)
-            text_rect = text_surface.get_rect(center=(WIDTH // 2, HEIGHT // 2))
-
-            # Blink the message
-            for _ in range(num_blinks):
-                screen.fill(BG_COLOR)
-                screen.blit(text_surface, text_rect)
-                pygame.display.flip()
-                pygame.time.delay(blink_interval)
-                screen.fill(BG_COLOR)
-                pygame.display.flip()
-                pygame.time.delay(blink_interval)
-
-            # Show the final message
-            screen.fill(BG_COLOR)
-            screen.blit(text_surface, text_rect)
-
-            # Display the scores
-            score_font = pygame.font.Font(font_path, font_size)
-            score_text = f"{self.player1_name}: {self.player1_score}  |  AI: {self.ai_score}"
-            score_surface = score_font.render(score_text, True, PINK_COLOR)
-            score_rect = score_surface.get_rect(center=(WIDTH // 2, HEIGHT // 2 + 50))
-            screen.blit(score_surface, score_rect)
-
+        # Blinking message loop
+        for _ in range(6):  # Blink 6 times
+            screen.fill((0, 0, 0), text_rect)  # Clear the text area
             pygame.display.flip()
-            pygame.time.delay(2000)
+            pygame.time.delay(500)  # Wait for half a second
+
+            screen.blit(overlay, (0, 0))  # Keep the dim overlay
+            screen.blit(text_surface, text_rect)  # Show the message
+            pygame.display.flip()
+            pygame.time.delay(500)
+
+        self.display_scores()  # Update the score display
+
 
     def draw_new_game_button(self):
         # Draws a "New Game" button and returns True if clicked
@@ -654,14 +694,11 @@ class Game:
         self.draw_fig(row, col)
         self.next_turn()
 
-    def draw_fig(self, row, col, player=None):
+    def draw_fig(self, row, col):
         # Calculate the center position for the figure
         center = (col * SQSIZE + SQSIZE // 2, row * SQSIZE + SQSIZE // 2)
 
-        if player is None:
-            player = self.player  # Default to the current player
-
-        if player == 1:
+        if self.player == 1:
             # Draw cross for player 1
             start_desc = (center[0] - RADIUS, center[1] - RADIUS)
             end_desc = (center[0] + RADIUS, center[1] + RADIUS)
@@ -671,7 +708,7 @@ class Game:
             end_asc = (center[0] + RADIUS, center[1] - RADIUS)
             pygame.draw.line(screen, X_COLOR, start_asc, end_asc, CROSS_WIDTH)
 
-        elif player == 2:
+        elif self.player == 2:
             # Draw circle for player 2
             pygame.draw.circle(screen, O_COLOR, center, RADIUS, CIRC_WIDTH)
 
@@ -681,7 +718,7 @@ class Game:
 
     def isover(self):
         # Checks if the game is over
-        result = self.board.final_state(self, show=True)  # Pass self as the Game instance
+        result = self.board.final_state(show=True)
         if result != 0:
             self.winner = result
             return True
@@ -691,105 +728,81 @@ class Game:
         return False
 
     def reset(self):
-        """Resets the game board but retains scores."""
-        self.board = Board()  # Reset the board
-        self.player = 1       # Start with player 1
-        self.running = True   # Activate the game
-        self.winner = None    # Clear the winner
-        screen.fill(BG_COLOR)
-        self.show_lines()
-        pygame.display.update()
+        """Resets the game board and state for a new game while keeping scores."""
+        self.board = Board()  # Reset to a new board instance
+        self.player = 1  # Start with player 1
+        self.running = True  # Set game to active
+        self.winner = None  # Clear the winner
+        screen.fill(BG_COLOR)  # Clear the screen to background color
+        self.show_lines()  # Redraw the empty board lines
+        self.display_scores()  # Keep displaying the scores
+        pygame.display.update()  # Update the display to show the reset board
+ 
 
 def main():
     """Main function that runs the game loop and handles game flow."""
     running = True
     while running:
-        # Start with mode selection to get the game mode (PvP or PvE)
-        game_mode = mode_selection()
-        
-        # Initialize game settings with player names and AI difficulty if needed
-        game_mode, level, player1_name, player2_name = initialize_game(game_mode)
-        
-        # Initialize Game instance with the selected settings
-        game_instance = Game(player1_name, player2_name)
-        game_instance.gamemode = game_mode
-        game_instance.ai = AI(difficulty=level)  # Assign AI if needed
-        board = game_instance.board  # Reference the game board
-        ai = game_instance.ai        # Reference the AI instance
-        game_over = False            # Flag to track game over status
+        # First Screen: Name Collection
+        player_name = name_collection()
+
+        # Second Screen: Symbol and Difficulty Selection
+        level, player_choice = symbol_selection(player_name)
+
+        # Initialize the game with the collected settings
+        game_instance = Game(player_name, player_choice)
+        game_instance.gamemode = 'ai'
+        game_instance.ai = AI(difficulty=level)  # Set AI difficulty
+        board = game_instance.board
+        ai = game_instance.ai
+        game_over = False
 
         # In-game loop
         in_game = True
         while in_game:
-            # Handle events
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
                     pygame.quit()
                     sys.exit()
 
-                if event.type == pygame.KEYDOWN:
-                    # Handle game mode changes or game resets
-                    if event.key == pygame.K_g:  # Change game mode
-                        game_instance.change_gamemode()
-                    if event.key == pygame.K_r:  # Reset game
-                        game_instance.reset()
-                        board = game_instance.board
-                        ai = game_instance.ai
-                        game_instance.gamemode = game_mode
-
-                    # Adjust AI difficulty (optional shortcut keys)
-                    if event.key == pygame.K_0:  # Easy
-                        ai.level = 0
-                    if event.key == pygame.K_1:  # Medium
-                        ai.level = 1
-                    if event.key == pygame.K_2:  # Hard
-                        ai.level = 2
-
                 if event.type == pygame.MOUSEBUTTONDOWN and game_instance.running:
-                    # Handle player moves
+                    # Player's turn: handle clicks
                     pos = event.pos
                     row = pos[1] // SQSIZE
                     col = pos[0] // SQSIZE
                     if board.empty_sqr(row, col):
                         game_instance.make_move(row, col)
-                        if game_instance.isover():  # Check if the game is over
+                        if game_instance.isover():
                             game_instance.running = False
-                            game_over = True 
+                            game_over = True
 
             # AI's turn
             if game_instance.gamemode == 'ai' and game_instance.player == ai.player and game_instance.running:
                 pygame.display.update()
-                row, col = ai.eval(board)  # AI evaluates the board for the next move
+                row, col = ai.eval(board)
                 game_instance.make_move(row, col)
                 if game_instance.isover():
                     game_instance.running = False
                     game_over = True
 
-            # Handle game over and post-game screen
             if game_over:
-                game_instance.display_winner()  # Display the winner
+                game_instance.display_winner()
                 pygame.display.update()
                 pygame.time.delay(3000)
 
-                # Post-game options: Main Menu, Restart, Exit
+                # Post-game menu options
                 choice = post_game_screen()
-
                 if choice == "main_menu":
-                    pygame.time.wait(1500) 
-                    game_mode = mode_selection()
-                    in_game = False
-                    
+                    running = False
                 elif choice == "restart":
-                    # Restart the game with the same settings
                     game_instance.reset()
                     board = game_instance.board
                     ai = game_instance.ai
-                    game_over = False  # Reset game_over flag
+                    game_over = False
                 elif choice == "exit":
                     pygame.quit()
                     sys.exit()
 
-            # Update the display
             pygame.display.update()
 
 
