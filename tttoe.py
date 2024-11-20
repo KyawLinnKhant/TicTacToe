@@ -28,6 +28,9 @@ BG_COLOR = (31, 30, 43)
 LINE_COLOR = (203, 146, 144)
 CIRC_COLOR = (163, 182, 190)
 CROSS_COLOR = (187, 61, 56)
+MHT_COLOR = (73, 142, 221)
+YJ_COLOR = (117, 12, 229)
+
 
 # --- PYGAME SETUP ---
 
@@ -60,7 +63,7 @@ def welcome_screen():
         pygame.draw.rect(screen, (0, 0, 0), input_box)  # Black box for JJK theme
 
         # Input text
-        input_text = FONT_TEXT.render(player_name or "Enter your name...", True, (255, 255, 255))
+        input_text = FONT_TEXT.render(player_name or "Enter Your Name", True, (255, 255, 255))
         screen.blit(input_text, (input_box.x + 10, input_box.y + (input_box.height - input_text.get_height()) // 2))
 
         # Error message (aligned below the input box)
@@ -157,18 +160,18 @@ def select_difficulty():
 
         # Title
         title_y = HEIGHT // 6
-        text = FONT_TITLE.render("Select Difficulty", True, (LINE_COLOR))
+        text = FONT_TITLE.render("Select Difficulty", True, (CROSS_COLOR))
         screen.blit(text, (WIDTH // 2 - text.get_width() // 2, title_y))
 
         # Slider
         slider_y = title_y + FONT_TITLE.get_height() + SPACING * 2  # Space between title and slider
         slider_rect = pygame.Rect(WIDTH // 6, slider_y, WIDTH * 2 // 3, 10)  # Slider line
-        pygame.draw.rect(screen, LINE_COLOR, slider_rect)
+        pygame.draw.rect(screen, YJ_COLOR, slider_rect)
 
         # Knob
         knob_x = slider_rect.x + int((slider_value / 100) * slider_rect.width) - 10
         knob_rect = pygame.Rect(knob_x, slider_rect.y - 10, 20, 30)
-        pygame.draw.rect(screen, (CIRC_COLOR), knob_rect)  
+        pygame.draw.rect(screen, (CROSS_COLOR), knob_rect)  
 
         # Sims-like Markers
         marker_font = FONT_SMALL
@@ -178,7 +181,7 @@ def select_difficulty():
             # Draw markers
             pygame.draw.polygon(
                 screen,
-                CROSS_COLOR,
+                MHT_COLOR,
                 [
                     (marker_x, slider_rect.y - 25),  # Top point
                     (marker_x - 10, slider_rect.y - 25),  # Bottom-left
@@ -335,7 +338,7 @@ class Board:
         for col in range(COLS):
             if self.squares[0][col] == self.squares[1][col] == self.squares[2][col] != 0:
                 if show:
-                    color = CIRC_COLOR if self.squares[0][col] == 2 else CROSS_COLOR
+                    color = YJ_COLOR if self.squares[0][col] == 2 else MHT_COLOR
                     iPos = (col * SQSIZE + SQSIZE // 2, 20)
                     fPos = (col * SQSIZE + SQSIZE // 2, HEIGHT - 20)
                     pygame.draw.line(screen, color, iPos, fPos, LINE_WIDTH)
@@ -345,7 +348,7 @@ class Board:
         for row in range(ROWS):
             if self.squares[row][0] == self.squares[row][1] == self.squares[row][2] != 0:
                 if show:
-                    color = CIRC_COLOR if self.squares[row][0] == 2 else CROSS_COLOR
+                    color = YJ_COLOR if self.squares[row][0] == 2 else MHT_COLOR
                     iPos = (20, row * SQSIZE + SQSIZE // 2)
                     fPos = (WIDTH - 20, row * SQSIZE + SQSIZE // 2)
                     pygame.draw.line(screen, color, iPos, fPos, LINE_WIDTH)
@@ -354,7 +357,7 @@ class Board:
         # desc diagonal (top-left to bottom-right)
         if self.squares[0][0] == self.squares[1][1] == self.squares[2][2] != 0:
             if show:
-                color = CIRC_COLOR if self.squares[1][1] == 2 else CROSS_COLOR
+                color = YJ_COLOR if self.squares[1][1] == 2 else MHT_COLOR
                 iPos = (20, 20)
                 fPos = (WIDTH - 20, HEIGHT - 20)
                 pygame.draw.line(screen, color, iPos, fPos, LINE_WIDTH)
@@ -363,7 +366,7 @@ class Board:
         # asc diagonal (bottom-left to top-right)
         if self.squares[2][0] == self.squares[1][1] == self.squares[0][2] != 0:
             if show:
-                color = CIRC_COLOR if self.squares[1][1] == 2 else CROSS_COLOR
+                color = (YJ_COLOR if self.squares[1][1] == 2 else MHT_COLOR)
                 iPos = (20, HEIGHT - 20)
                 fPos = (WIDTH - 20, 20)
                 pygame.draw.line(screen, color, iPos, fPos, LINE_WIDTH)
