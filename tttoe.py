@@ -47,6 +47,23 @@ FONT_TITLE = pygame.font.Font(FONT_PATH, 80)  # Large font for titles
 FONT_TEXT = pygame.font.Font(FONT_PATH, 40)  # Standard font for text
 FONT_SMALL = pygame.font.Font(FONT_PATH, 30)  # Smaller font for error messages or instructions
 
+
+def render_text_with_outline(font, text, color, outline_color, position):
+    """Renders text with a thin, dim outline effect."""
+    x, y = position
+    outline_offset = 1  # Thin outline effect
+
+    # Draw the outline (rendering the text slightly offset in all directions)
+    for dx in [-outline_offset, 0, outline_offset]:
+        for dy in [-outline_offset, 0, outline_offset]:
+            if dx != 0 or dy != 0:  # Skip the center (original text)
+                outline_text = font.render(text, True, outline_color)
+                screen.blit(outline_text, (x + dx, y + dy))
+
+    # Draw the main text
+    main_text = font.render(text, True, color)
+    screen.blit(main_text, (x, y))
+
 def welcome_screen():
     player_name = ""
     error_message = ""  # Store error message if the user tries to proceed without a name
@@ -54,9 +71,17 @@ def welcome_screen():
     while True:
         screen.fill(BG_COLOR)
 
-        # Title with JJK font styling
-        text = FONT_TITLE.render("KLK's TIC TAC TOE", True, (CROSS_COLOR))
-        screen.blit(text, (WIDTH // 2 - text.get_width() // 2, HEIGHT // 4))  # Adjusted to be centered
+        # Title with thin and dim yellow outline
+        title_font = FONT_TITLE
+        title_text = "KLK's TIC TAC TOE"
+        title_position = (WIDTH // 2 - title_font.render(title_text, True, (0, 0, 0)).get_width() // 2, HEIGHT // 4)
+        render_text_with_outline(
+            title_font,
+            title_text,
+            (0, 0, 0),  # Black text
+            (204, 204, 102),  # Dim yellow outline
+            title_position
+        )
 
         # Input box (centered)
         input_box = pygame.Rect(WIDTH // 4, HEIGHT // 2, WIDTH // 2, 60)
@@ -91,52 +116,75 @@ def welcome_screen():
                 else:
                     player_name += event.unicode
 
-
 def choose_markers():
     while True:
         screen.fill(BG_COLOR)
 
-        # Title
-        text = FONT_TITLE.render("Choose Markers", True, (LINE_COLOR))
-        screen.blit(text, (WIDTH // 2 - text.get_width() // 2, HEIGHT // 4))  # Centered horizontally
+        # Title with thin and dim yellow outline
+        title_font = FONT_TITLE
+        title_text = "Choose Markers"
+        title_position = (WIDTH // 2 - title_font.render(title_text, True, (0, 0, 0)).get_width() // 2, HEIGHT // 5)
+        render_text_with_outline(
+            title_font,
+            title_text,
+            (0, 0, 0),  # Black text
+            (204, 204, 102),  # Dim yellow outline
+            title_position
+        )
 
         # Buttons
         button_width = 180
         button_height = 90
         button_spacing = 70
+        button_y = HEIGHT // 2 + 50
 
-        x_button = pygame.Rect((WIDTH // 2 - button_spacing // 2) - button_width, HEIGHT // 2, button_width, button_height)
-        o_button = pygame.Rect((WIDTH // 2 + button_spacing // 2), HEIGHT // 2, button_width, button_height)
+        x_button = pygame.Rect((WIDTH // 2 - button_spacing // 2) - button_width, button_y, button_width, button_height)
+        o_button = pygame.Rect((WIDTH // 2 + button_spacing // 2), button_y, button_width, button_height)
 
         pygame.draw.rect(screen, CROSS_COLOR, x_button)
         pygame.draw.rect(screen, CIRC_COLOR, o_button)
 
-        # X and O text (centered within buttons)
         x_text = FONT_TITLE.render("X", True, (255, 255, 255))
         o_text = FONT_TITLE.render("O", True, (0, 0, 0))
 
         screen.blit(x_text, (x_button.x + (button_width - x_text.get_width()) // 2, x_button.y + (button_height - x_text.get_height()) // 2))
         screen.blit(o_text, (o_button.x + (button_width - o_text.get_width()) // 2, o_button.y + (button_height - o_text.get_height()) // 2))
 
+        # Labels above buttons
+        # Play as Yuji
+        play_as_text = FONT_SMALL.render("Play as ", True, (255, 255, 255))  # White for "Play as"
+        yuji_text = FONT_SMALL.render("Yuji", True, (LINE_COLOR))  # Red for "Yuji"
+        screen.blit(play_as_text, (x_button.x + (button_width - (play_as_text.get_width() + yuji_text.get_width())) // 2,
+                                   x_button.y - 40))
+        screen.blit(yuji_text, (x_button.x + (button_width - (play_as_text.get_width() + yuji_text.get_width())) // 2 + play_as_text.get_width(),
+                                x_button.y - 40))
+
+        # Play as Mahito
+        play_as_text_mahito = FONT_SMALL.render("Play as ", True, (255, 255, 255))  # White for "Play as"
+        mahito_text = FONT_SMALL.render("Mahito", True, (YJ_COLOR))  # Blue for "Mahito"
+        screen.blit(play_as_text_mahito, (o_button.x + (button_width - (play_as_text_mahito.get_width() + mahito_text.get_width())) // 2,
+                                          o_button.y - 40))
+        screen.blit(mahito_text, (o_button.x + (button_width - (play_as_text_mahito.get_width() + mahito_text.get_width())) // 2 + play_as_text_mahito.get_width(),
+                                  o_button.y - 40))
+
         pygame.display.flip()
 
-        # Event handling
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 pygame.quit()
                 sys.exit()
 
             if event.type == pygame.MOUSEBUTTONDOWN:
-                if x_button.collidepoint(event.pos):  # Player clicked X button
-                    return 1  # X chosen
-                if o_button.collidepoint(event.pos):  # Player clicked O button
-                    return 2  # O chosen
+                if x_button.collidepoint(event.pos):
+                    return 1
+                if o_button.collidepoint(event.pos):
+                    return 2
 
             if event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_x:  # Player pressed X key
-                    return 1  # X chosen
-                if event.key == pygame.K_o:  # Player pressed O key
-                    return 2  # O chosen
+                if event.key == pygame.K_x:
+                    return 1
+                if event.key == pygame.K_o:
+                    return 2
 
 def select_difficulty():
     slider_value = 0
@@ -158,20 +206,29 @@ def select_difficulty():
     while True:
         screen.fill(BG_COLOR)
 
-        # Title
+        # Title with thin and dim yellow outline
         title_y = HEIGHT // 6
-        text = FONT_TITLE.render("Select Difficulty", True, (CROSS_COLOR))
-        screen.blit(text, (WIDTH // 2 - text.get_width() // 2, title_y))
+        title_font = FONT_TITLE
+        title_text = "Select Difficulty"
+        title_position = (WIDTH // 2 - title_font.render(title_text, True, (0, 0, 0)).get_width() // 2, HEIGHT // 6)
+        render_text_with_outline(
+            title_font,
+            title_text,
+            (0, 0, 0),  # Black text
+            (204, 204, 102),  # Dim yellow outline
+            title_position
+        )
+
 
         # Slider
         slider_y = title_y + FONT_TITLE.get_height() + SPACING * 2  # Space between title and slider
         slider_rect = pygame.Rect(WIDTH // 6, slider_y, WIDTH * 2 // 3, 10)  # Slider line
-        pygame.draw.rect(screen, YJ_COLOR, slider_rect)
+        pygame.draw.rect(screen, CIRC_COLOR, slider_rect)
 
         # Knob
         knob_x = slider_rect.x + int((slider_value / 100) * slider_rect.width) - 10
         knob_rect = pygame.Rect(knob_x, slider_rect.y - 10, 20, 30)
-        pygame.draw.rect(screen, (CROSS_COLOR), knob_rect)  
+        pygame.draw.rect(screen, (MHT_COLOR), knob_rect)  
 
         # Sims-like Markers
         marker_font = FONT_SMALL
@@ -181,7 +238,7 @@ def select_difficulty():
             # Draw markers
             pygame.draw.polygon(
                 screen,
-                MHT_COLOR,
+                CROSS_COLOR,
                 [
                     (marker_x, slider_rect.y - 25),  # Top point
                     (marker_x - 10, slider_rect.y - 25),  # Bottom-left
@@ -196,7 +253,7 @@ def select_difficulty():
 
         # AI Percentage Text (below slider)
         ai_text_y = slider_y + SPACING * 2.5
-        ai_text = FONT_TEXT.render(f"AI - {slider_value}%", True, (CROSS_COLOR))
+        ai_text = FONT_TEXT.render(f"AI - {slider_value}%", True, (LINE_COLOR))
         screen.blit(ai_text, (WIDTH // 2 - ai_text.get_width() // 2, ai_text_y))
 
         # Confirm Button (below AI text)
@@ -257,21 +314,23 @@ def post_game_screen(winner, scores, player_name, player_marker):
     while True:
         screen.fill(BG_COLOR)
 
-        # Title
+        # Title with thin and dim yellow outline
         font = FONT_TITLE
         if winner == player_marker:
-            text = font.render(f"{player_name} Wins!", True, (CROSS_COLOR))
-        elif winner == (2 if player_marker == 1 else 1):  # AI wins
-            text = font.render("AI Wins!", True, (CIRC_COLOR))
+            title_text = f"{player_name} Wins!"
+        elif winner == (2 if player_marker == 1 else 1):
+            title_text = "AI Wins!"
         elif winner == 0:
-            text = font.render("It's a Tie!", True, (255, 255, 255))
+            title_text = "It's a Tie!"
         else:
-            text = font.render("Game In Progress!", True, (255, 255, 255))
-        screen.blit(text, (WIDTH // 2 - text.get_width() // 2, HEIGHT // 7))
+            title_text = "Game In Progress!"
+
+        title_position = (WIDTH // 2 - font.render(title_text, True, (0, 0, 0)).get_width() // 2, HEIGHT // 7)
+        render_text_with_outline(font, title_text, (0, 0, 0), (204, 204, 102), title_position)
 
         # Scores
         score_font = FONT_TEXT
-        score_text = score_font.render(f"{player_name}: {scores['Player']}    Draw: {scores['Draw']}    AI: {scores['AI']}", True, (CROSS_COLOR))
+        score_text = score_font.render(f"{player_name}: {scores['Player']}    Draw: {scores['Draw']}    AI: {scores['AI']}", True, (LINE_COLOR))
         screen.blit(score_text, (WIDTH // 2 - score_text.get_width() // 2, HEIGHT // 3))
 
         # Buttons with wider spacing
