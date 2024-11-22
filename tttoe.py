@@ -36,7 +36,7 @@ YJ_COLOR = (117, 12, 229)
 
 pygame.init()
 screen = pygame.display.set_mode( (WIDTH, HEIGHT) )
-pygame.display.set_caption('TIC TAC TOE AI')
+pygame.display.set_caption('kk23acu TIC-TAC-TOE AI')
 screen.fill( BG_COLOR )
 
 # --- FONTS ---
