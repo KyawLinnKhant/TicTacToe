@@ -86,6 +86,7 @@ def welcome_screen():
         # Input box (centered)
         input_box = pygame.Rect(WIDTH // 4, HEIGHT // 2, WIDTH // 2, 60)
         pygame.draw.rect(screen, (0, 0, 0), input_box)  # Black box for JJK theme
+        pygame.draw.rect(screen, CROSS_COLOR, input_box, 2)  # Red outline for the input box
 
         # Input text
         input_text = FONT_TEXT.render(player_name or "Enter Your Name", True, (255, 255, 255))
@@ -115,6 +116,7 @@ def welcome_screen():
                     player_name = player_name[:-1]
                 else:
                     player_name += event.unicode
+
 
 def choose_markers():
     while True:
@@ -155,17 +157,17 @@ def choose_markers():
         play_as_text = FONT_SMALL.render("Play as ", True, (255, 255, 255))  # White for "Play as"
         yuji_text = FONT_SMALL.render("Yuji", True, (LINE_COLOR))  # Red for "Yuji"
         screen.blit(play_as_text, (x_button.x + (button_width - (play_as_text.get_width() + yuji_text.get_width())) // 2,
-                                   x_button.y - 40))
+                                   x_button.y - 50))
         screen.blit(yuji_text, (x_button.x + (button_width - (play_as_text.get_width() + yuji_text.get_width())) // 2 + play_as_text.get_width(),
-                                x_button.y - 40))
+                                x_button.y - 50))
 
         # Play as Mahito
         play_as_text_mahito = FONT_SMALL.render("Play as ", True, (255, 255, 255))  # White for "Play as"
         mahito_text = FONT_SMALL.render("Mahito", True, (YJ_COLOR))  # Blue for "Mahito"
         screen.blit(play_as_text_mahito, (o_button.x + (button_width - (play_as_text_mahito.get_width() + mahito_text.get_width())) // 2,
-                                          o_button.y - 40))
+                                          o_button.y - 50))
         screen.blit(mahito_text, (o_button.x + (button_width - (play_as_text_mahito.get_width() + mahito_text.get_width())) // 2 + play_as_text_mahito.get_width(),
-                                  o_button.y - 40))
+                                  o_button.y - 50))
 
         pygame.display.flip()
 
@@ -650,16 +652,29 @@ class Game:
     # --- DRAW METHODS ---
 
     def show_lines(self):
-        # bg
+        # Background
         screen.fill(BG_COLOR)
 
-        # vertical
+        # Draw a yellowish outline for each tile (like in the menu screen)
+        outline_color = (204, 204, 102)  # Yellowish outline
+        outline_thickness = 4  # Thickness of the outline
+
+        for row in range(ROWS):
+            for col in range(COLS):
+                # Define the rectangle for each tile
+                tile_rect = pygame.Rect(col * SQSIZE, row * SQSIZE, SQSIZE, SQSIZE)
+                # Draw the rectangle outline
+                pygame.draw.rect(screen, outline_color, tile_rect, outline_thickness)
+
+        # Draw vertical lines
         pygame.draw.line(screen, LINE_COLOR, (SQSIZE, 0), (SQSIZE, HEIGHT), LINE_WIDTH)
         pygame.draw.line(screen, LINE_COLOR, (WIDTH - SQSIZE, 0), (WIDTH - SQSIZE, HEIGHT), LINE_WIDTH)
 
-        # horizontal
+        # Draw horizontal lines
         pygame.draw.line(screen, LINE_COLOR, (0, SQSIZE), (WIDTH, SQSIZE), LINE_WIDTH)
         pygame.draw.line(screen, LINE_COLOR, (0, HEIGHT - SQSIZE), (WIDTH, HEIGHT - SQSIZE), LINE_WIDTH)
+
+
 
     def draw_fig(self, row, col):
         """
