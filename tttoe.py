@@ -73,7 +73,7 @@ def welcome_screen():
 
         # Title with thin and dim yellow outline
         title_font = FONT_TITLE
-        title_text = "KLK's TIC TAC TOE"
+        title_text = "KLK's TIC-TAC-TOE"
         title_position = (WIDTH // 2 - title_font.render(title_text, True, (0, 0, 0)).get_width() // 2, HEIGHT // 4)
         render_text_with_outline(
             title_font,
