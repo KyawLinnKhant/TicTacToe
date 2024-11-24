@@ -946,4 +946,5 @@ def main():
         elif post_game_action == "exit":
             break
 
-main()
+if __name__ == "__main__":
+    main()
