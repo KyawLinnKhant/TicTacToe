@@ -39,6 +39,45 @@ screen = pygame.display.set_mode( (WIDTH, HEIGHT) )
 pygame.display.set_caption('kk23acu TIC-TAC-TOE AI')
 screen.fill( BG_COLOR )
 
+# --- AUDIO SETUP ---
+
+MUTED = False  # Global variable to track mute state
+# Load speaker icons
+SPEAKER_ON_ICON = pygame.image.load("/Users/kyawlinnkhant/Downloads/mini project/SOUND/volume.png")
+SPEAKER_OFF_ICON = pygame.image.load("/Users/kyawlinnkhant/Downloads/mini project/SOUND/mute.png")
+# Scale icons to fit the button
+SPEAKER_ON_ICON = pygame.transform.scale(SPEAKER_ON_ICON, (50, 50))
+SPEAKER_OFF_ICON = pygame.transform.scale(SPEAKER_OFF_ICON, (50, 50))
+
+pygame.mixer.init()
+
+# Paths to the music and sound effect files
+MUSIC_PATH = "/Users/kyawlinnkhant/Downloads/mini project/SOUND/BG.mp3"  # Background music
+X_SOUND_PATH = "/Users/kyawlinnkhant/Downloads/mini project/SOUND/X.wav"  # Sound effect for X
+O_SOUND_PATH = "/Users/kyawlinnkhant/Downloads/mini project/SOUND/O.wav"  # Sound effect for O
+WIN_SOUND_PATH = "/Users/kyawlinnkhant/Downloads/mini project/SOUND/win.wav"  # Winning sound
+
+# Load the background music
+try:
+    pygame.mixer.music.load(MUSIC_PATH)
+    pygame.mixer.music.set_volume(0.01)  # Lower volume for background music 
+    pygame.mixer.music.play(-1)  # Loop the background music
+except pygame.error as e:
+    print(f"Error loading background music: {e}")
+
+# Load sound effects
+try:
+    x_sound = pygame.mixer.Sound(X_SOUND_PATH)
+    o_sound = pygame.mixer.Sound(O_SOUND_PATH)
+    win_sound = pygame.mixer.Sound(WIN_SOUND_PATH)
+
+    # Set sound effects volume (these remain unaffected by BGM volume)
+    x_sound.set_volume(0.1)  # 20% volume for X sound
+    o_sound.set_volume(0.1)  # 20% volume for O sound
+    win_sound.set_volume(0.3)  # 40% volume for winning sound
+except pygame.error as e:
+    print(f"Error loading sound effects: {e}")
+
 # --- FONTS ---
 FONT_PATH = "/Users/kyawlinnkhant/Downloads/mini project/jujutsu-kaisen/Jujutsu Kaisen.ttf"  # Path to your custom font file
 
@@ -63,6 +102,43 @@ def render_text_with_outline(font, text, color, outline_color, position):
     # Draw the main text
     main_text = font.render(text, True, color)
     screen.blit(main_text, (x, y))
+
+def draw_mute_button():
+    global MUTED  # Access the global mute state
+
+    # Button properties
+    button_width = 50
+    button_height = 50
+    button_x = WIDTH - button_width - 20  # Position it near the top-right corner
+    button_y = 20
+
+    # Select the correct icon based on the mute state
+    icon = SPEAKER_OFF_ICON if MUTED else SPEAKER_ON_ICON
+
+    # Draw the button with the icon
+    screen.blit(icon, (button_x, button_y))
+
+    # Return the button's rectangle for event handling
+    return pygame.Rect(button_x, button_y, button_width, button_height)
+
+    
+def handle_mute_button(event, mute_button_rect):
+    """
+    Handles the mute button click.
+    Args:
+        event: The Pygame event.
+        mute_button_rect: The rectangle for the mute button.
+    Returns:
+        bool: True if the mute button was clicked, False otherwise.
+    """
+    global MUTED
+    if event.type == pygame.MOUSEBUTTONDOWN and mute_button_rect.collidepoint(event.pos):
+        MUTED = not MUTED  # Toggle the mute state
+        pygame.mixer.music.set_volume(0 if MUTED else 0.02)  # Set volume to 0 if muted, otherwise 0.02
+        print(f"Music {'Muted' if MUTED else 'Unmuted'}")  # Debugging feedback
+        return True  # Mute button was clicked
+    return False  # Mute button was not clicked
+
 
 def welcome_screen():
     player_name = ""
@@ -98,6 +174,8 @@ def welcome_screen():
             error_text = error_font.render(error_message, True, (255, 0, 0))  # Red error message
             screen.blit(error_text, (WIDTH // 2 - error_text.get_width() // 2, input_box.y + input_box.height + 20))
 
+        mute_button_rect = draw_mute_button()  # Draw the mute button
+
         pygame.display.flip()
 
         # Event handling
@@ -105,6 +183,10 @@ def welcome_screen():
             if event.type == pygame.QUIT:
                 pygame.quit()
                 sys.exit()
+
+            # Check if the mute button was clicked
+            handle_mute_button(event, mute_button_rect)
+
 
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_RETURN:
@@ -169,12 +251,17 @@ def choose_markers():
         screen.blit(mahito_text, (o_button.x + (button_width - (play_as_text_mahito.get_width() + mahito_text.get_width())) // 2 + play_as_text_mahito.get_width(),
                                   o_button.y - 50))
 
+        mute_button_rect = draw_mute_button()  # Draw the mute button
         pygame.display.flip()
-
+        # Event handling
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 pygame.quit()
                 sys.exit()
+
+            # Check if the mute button was clicked
+            handle_mute_button(event, mute_button_rect)
+
 
             if event.type == pygame.MOUSEBUTTONDOWN:
                 if x_button.collidepoint(event.pos):
@@ -270,13 +357,17 @@ def select_difficulty():
         pygame.draw.rect(screen, (187, 61, 56), confirm_button)
         screen.blit(confirm_text, (confirm_button.x + 10, confirm_button.y + 5))
 
+        mute_button_rect = draw_mute_button()  # Draw the mute button
         pygame.display.flip()
-
         # Event handling
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 pygame.quit()
                 sys.exit()
+
+            # Check if the mute button was clicked
+            handle_mute_button(event, mute_button_rect)
+
 
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_RETURN:  # Proceed with Enter key
@@ -362,13 +453,18 @@ def post_game_screen(winner, scores, player_name, player_marker):
         screen.blit(exit_text, (exit_button.x + (exit_button.width - exit_text.get_width()) // 2,
                                 exit_button.y + (exit_button.height - exit_text.get_height()) // 2))
 
+        mute_button_rect = draw_mute_button()  # Draw the mute button
         pygame.display.flip()
-
         # Event handling
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 pygame.quit()
                 sys.exit()
+
+            # Check if the mute button was clicked
+            handle_mute_button(event, mute_button_rect)
+
+            # Handle button clicks
             if event.type == pygame.MOUSEBUTTONDOWN:
                 if menu_button.collidepoint(event.pos):
                     return "menu"
@@ -377,7 +473,17 @@ def post_game_screen(winner, scores, player_name, player_marker):
                 if exit_button.collidepoint(event.pos):
                     pygame.quit()
                     sys.exit()
-    
+
+            # Handle key presses
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_1:  # Key '1' for Menu
+                    return "menu"
+                elif event.key == pygame.K_2:  # Key '2' for Rematch
+                    return "restart"
+                elif event.key == pygame.K_3:  # Key '3' for Exit
+                    pygame.quit()
+                    sys.exit()
+
 
 # --- CLASSES ---
 
@@ -461,106 +567,80 @@ class Board:
 
 class AI:
     def __init__(self, level=100, player=2):
-        """
-        Initializes the AI player.
-        Args:
-            level (int): The difficulty level (0-100) of the AI.
-            player (int): The symbol assigned to the AI (1 for X, 2 for O).
-        """
-        self.level = level  # Difficulty level (0-100)
+        self.level = level  # Difficulty level (fixed at 100 for the best AI)
         self.player = player  # AI's marker (1 for X, 2 for O)
         self.opponent = 1 if player == 2 else 2  # Opponent's marker
 
     def evaluate_board(self, board):
         """
-        Evaluates the board to assign a score with priority for blocking and winning.
-        Args:
-            board (Board): The current game board.
-        Returns:
-            int: A heuristic score for the board.
+        Heuristic scoring function to evaluate the board state.
         """
         WIN_SCORE = 100
-        BLOCK_SCORE = 50 if self.level >= 75 else 20  # Reduced blocking score for lower levels
+        BLOCK_SCORE = 90
         TWO_IN_ROW_SCORE = 10
-        CORNER_BONUS = 3
         CENTER_BONUS = 5
+        CORNER_BONUS = 3
         score = 0
 
-        # Evaluate rows
-        for row in range(ROWS):
-            row_sum = sum(board.squares[row])
-            if row_sum == self.player * 3:
-                return WIN_SCORE
-            elif row_sum == self.opponent * 3:
-                return -WIN_SCORE
-            elif row_sum == self.player * 2 and 0 in board.squares[row]:
-                score += TWO_IN_ROW_SCORE
-            elif row_sum == self.opponent * 2 and 0 in board.squares[row]:
-                score -= BLOCK_SCORE
-
-        # Evaluate columns
-        for col in range(COLS):
-            col_sum = sum(board.squares[:, col])
-            if col_sum == self.player * 3:
-                return WIN_SCORE
-            elif col_sum == self.opponent * 3:
-                return -WIN_SCORE
-            elif col_sum == self.player * 2 and 0 in board.squares[:, col]:
-                score += TWO_IN_ROW_SCORE
-            elif col_sum == self.opponent * 2 and 0 in board.squares[:, col]:
-                score -= BLOCK_SCORE
+        # Evaluate rows and columns
+        for i in range(ROWS):
+            row = board.squares[i, :]
+            col = board.squares[:, i]
+            score += self._evaluate_line(row)
+            score += self._evaluate_line(col)
 
         # Evaluate diagonals
-        main_diag_sum = sum(board.squares[i][i] for i in range(ROWS))
-        anti_diag_sum = sum(board.squares[i][ROWS - 1 - i] for i in range(ROWS))
-        if main_diag_sum == self.player * 3 or anti_diag_sum == self.player * 3:
-            return WIN_SCORE
-        if main_diag_sum == self.opponent * 3 or anti_diag_sum == self.opponent * 3:
-            return -WIN_SCORE
-        if main_diag_sum == self.player * 2 and 0 in [board.squares[i][i] for i in range(ROWS)]:
-            score += TWO_IN_ROW_SCORE
-        if main_diag_sum == self.opponent * 2 and 0 in [board.squares[i][i] for i in range(ROWS)]:
-            score -= BLOCK_SCORE
+        main_diag = [board.squares[i][i] for i in range(ROWS)]
+        anti_diag = [board.squares[i][ROWS - 1 - i] for i in range(ROWS)]
+        score += self._evaluate_line(main_diag)
+        score += self._evaluate_line(anti_diag)
 
-        # Bonus for corners and center
-        corners = [(0, 0), (0, 2), (2, 0), (2, 2)]
-        center = (1, 1)
-        for (row, col) in corners:
+        # Center bonus
+        if board.squares[1][1] == self.player:
+            score += CENTER_BONUS
+        elif board.squares[1][1] == self.opponent:
+            score -= CENTER_BONUS
+
+        # Corner bonus
+        for row, col in [(0, 0), (0, 2), (2, 0), (2, 2)]:
             if board.squares[row][col] == self.player:
                 score += CORNER_BONUS
             elif board.squares[row][col] == self.opponent:
                 score -= CORNER_BONUS
-        if board.squares[center[0]][center[1]] == self.player:
-            score += CENTER_BONUS
-        elif board.squares[center[0]][center[1]] == self.opponent:
-            score -= CENTER_BONUS
 
+        return score
+
+    def _evaluate_line(self, line):
+        """
+        Helper to evaluate a row, column, or diagonal for potential wins or blocks.
+        """
+        score = 0
+        if np.all(line == self.player):
+            score += 100  # Winning line
+        elif np.all(line == self.opponent):
+            score -= 100  # Losing line
+        elif np.count_nonzero(line == self.player) == 2 and np.count_nonzero(line == 0) == 1:
+            score += 10  # Two in a row for AI
+        elif np.count_nonzero(line == self.opponent) == 2 and np.count_nonzero(line == 0) == 1:
+            score -= 90  # Two in a row for opponent
         return score
 
     def minimax(self, board, depth, maximizing, alpha, beta):
         """
-        Implements the minimax algorithm with alpha-beta pruning.
-        Args:
-            board (Board): The current game board.
-            depth (int): Remaining depth of recursion.
-            maximizing (bool): True if AI's turn, False if opponent's turn.
-            alpha (int): Alpha value for pruning (best for maximizing).
-            beta (int): Beta value for pruning (best for minimizing).
-        Returns:
-            tuple: (evaluation score, best move (row, col)).
+        Minimax algorithm with alpha-beta pruning.
         """
         case = board.final_state()
         if case == self.player:
-            return 10 - depth, None
+            return 10 - depth, None  # Favor earlier wins
         if case == self.opponent:
-            return depth - 10, None
+            return depth - 10, None  # Penalize earlier losses
         if board.isfull():
-            return 0, None
+            return 0, None  # Draw
 
         best_move = None
         if maximizing:
             max_eval = -float('inf')
-            for (row, col) in board.get_empty_sqrs():
+            for row, col in board.get_empty_sqrs():
                 temp_board = copy.deepcopy(board)
                 temp_board.mark_sqr(row, col, self.player)
                 eval, _ = self.minimax(temp_board, depth - 1, False, alpha, beta)
@@ -573,7 +653,7 @@ class AI:
             return max_eval, best_move
         else:
             min_eval = float('inf')
-            for (row, col) in board.get_empty_sqrs():
+            for row, col in board.get_empty_sqrs():
                 temp_board = copy.deepcopy(board)
                 temp_board.mark_sqr(row, col, self.opponent)
                 eval, _ = self.minimax(temp_board, depth - 1, True, alpha, beta)
@@ -585,55 +665,76 @@ class AI:
                     break
             return min_eval, best_move
 
-    def rnd(self, board):
+    def find_winning_move(self, board):
         """
-        Chooses a move, with probabilistic blocking based on difficulty.
+        Finds a winning move for the AI if available.
         Args:
             board (Board): The current game board.
         Returns:
-            tuple: A prioritized (row, col) move.
+            tuple: The winning move (row, col) if available, else None.
         """
-        # Add probabilistic blocking based on AI level
-        if random.randint(0, 100) < self.level:  # Adjust chance of blocking based on level
-            for (row, col) in board.get_empty_sqrs():
-                temp_board = copy.deepcopy(board)
-                temp_board.mark_sqr(row, col, self.opponent)
-                if temp_board.final_state() == self.opponent:  # If this move blocks a win
-                    return (row, col)
+        for row, col in board.get_empty_sqrs():
+            temp_board = copy.deepcopy(board)
+            temp_board.mark_sqr(row, col, self.player)
+            if temp_board.final_state() == self.player:
+                return row, col
+        return None
 
-        # Otherwise, prioritize strategic positions
-        priority_moves = [
-            (1, 1), (0, 0), (0, 2), (2, 0), (2, 2),
-            (0, 1), (1, 0), (1, 2), (2, 1)
-        ]
-        empty_sqrs = board.get_empty_sqrs()
-        for move in priority_moves:
-            if move in empty_sqrs:
-                return move
-
-        # If no strategic or blocking move is found, choose randomly
-        return random.choice(empty_sqrs)
-
-    def eval(self, main_board):
+    def find_blocking_move(self, board):
         """
-        Evaluates the AI's next move based on the difficulty level.
+        Finds a blocking move to prevent the opponent from winning.
         Args:
-            main_board (Board): The current game board.
+            board (Board): The current game board.
         Returns:
-            tuple: The chosen move (row, col).
+            tuple: The blocking move (row, col) if available, else None.
         """
-        remaining_moves = len(main_board.get_empty_sqrs())
-        depth = remaining_moves if remaining_moves < 9 else 9
+        for row, col in board.get_empty_sqrs():
+            temp_board = copy.deepcopy(board)
+            temp_board.mark_sqr(row, col, self.opponent)
+            if temp_board.final_state() == self.opponent:
+                return row, col
+        return None
 
-        if self.level == 0:  # Completely random for 0% AI
-            return random.choice(main_board.get_empty_sqrs())
-        
-        if random.randint(0, 100) < self.level:  # Strategic move
-            _, move = self.minimax(main_board, depth=depth, maximizing=True, alpha=-float('inf'), beta=float('inf'))
-        else:
-            # Random move with basic blocking logic
-            move = self.rnd(main_board)
+    def eval(self, board):
+        empty_squares = board.get_empty_sqrs()
+        if not empty_squares:
+            print("No empty squares available.")
+            return None  # Shouldn't happen if game logic is correct
+
+        if self.level == 0:
+            # Pure random play
+            return random.choice(empty_squares)
+
+        if self.level <= 25:
+            # 75% random, 25% strategic (block or win)
+            if random.random() < 0.75:
+                return random.choice(empty_squares)
+            # Attempt to block or win
+            move = self.find_blocking_move(board) or self.find_winning_move(board)
+            return move if move else random.choice(empty_squares)
+
+        if self.level <= 50:
+            # Moderate strategy: Always block or win if possible, otherwise random
+            move = self.find_winning_move(board) or self.find_blocking_move(board)
+            if move:
+                return move
+            return random.choice(empty_squares)
+
+        if self.level <= 75:
+            # Mostly strategic play with deeper planning
+            move = self.find_winning_move(board) or self.find_blocking_move(board)
+            if move:
+                return move
+            _, move = self.minimax(board, depth=7, maximizing=True, alpha=-float('inf'), beta=float('inf'))
+            return move
+
+        # Level 100: Fully strategic, unbeatable
+        move = self.find_winning_move(board) or self.find_blocking_move(board)
+        if move:
+            return move
+        _, move = self.minimax(board, depth=9, maximizing=True, alpha=-float('inf'), beta=float('inf'))
         return move
+
 
 class Game:
 
@@ -678,7 +779,8 @@ class Game:
 
     def draw_fig(self, row, col):
         """
-        Draws X or O on the board using the custom font and the appropriate color.
+        Draws X or O on the board using the custom font and the appropriate color,
+        properly centered in the square.
         """
         # Calculate the center of the grid square
         center_x = col * SQSIZE + SQSIZE // 2
@@ -693,24 +795,40 @@ class Game:
         else:  # Player O
             text = font.render("O", True, CIRC_COLOR)  # Render O with blue color
 
-        # Get the text's rectangle and center it within the square
-        text_rect = text.get_rect(center=(center_x, center_y))
-        screen.blit(text, text_rect)
+        # Get the text's rectangle
+        text_rect = text.get_rect()
 
+        # Adjust the center of the rectangle to the square center
+        text_rect.center = (center_x, center_y)
+
+        # Apply manual offsets to adjust alignment
+        if self.player == 1:  # X marker
+            text_rect.y += -10  # Adjust vertical position (downward)
+            text_rect.x += 5  # Adjust horizontal position (to the right)
+
+        screen.blit(text, text_rect)
 
     def make_move(self, row, col):
         self.board.mark_sqr(row, col, self.player)
         self.draw_fig(row, col)
+
+        # Play the appropriate sound for the player
+        if self.player == 1:  # Player X
+            x_sound.play()
+        else:  # Player O
+            o_sound.play()
+
         self.next_turn()
 
     def next_turn(self):
         self.player = self.player % 2 + 1
 
-    def change_gamemode(self):
-        self.gamemode = 'ai' if self.gamemode == 'pvp' else 'pvp'
-
     def isover(self):
-        return self.board.final_state(show=True) != 0 or self.board.isfull()
+        if self.board.final_state(show=True) != 0 or self.board.isfull():
+            if self.board.final_state() != 0:  # A player has won
+                win_sound.play()  # Play winning sound effect
+            return True
+        return False
 
     def reset(self):
         self.__init__(self.player_name, self.player_marker, self.difficulty)
@@ -790,7 +908,7 @@ class Game:
                 if self.isover():
                     # Add a brief delay before showing the post-game screen
                     pygame.display.update()  # Ensure the final move is visible
-                    pygame.time.delay(2000)  # 2-second delay
+                    pygame.time.delay(1500)  # 2-second delay
                     self.running = False
 
             pygame.display.update()
